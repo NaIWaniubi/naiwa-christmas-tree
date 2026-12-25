@@ -1,0 +1,20 @@
+# OS / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# 日志 / 临时文件
+*.log
+*.tmp
+tmp/
+tmp_*/
+
+# 大体积视频：统一放到 GitHub Releases，不进入 Git 历史
+*.mp4
+*.mov
+*.webm
+
+# 依赖目录（本项目无需安装依赖）
+node_modules/
