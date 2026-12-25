@@ -4114,5 +4114,100 @@ window.addEventListener('load', () => paint(elapsed), { once: true });
 paint(elapsed);
 resume();
   </script>
+<!-- ===== GitHub 开源地址标注（附加层：仅追加链接/样式/小段脚本，不改动上方原版动画与布局） ===== -->
+<style>
+  #repo-link {
+    position: fixed;
+    z-index: 12;
+    left: max(14px, env(safe-area-inset-left));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 214, 140, .32);
+    border-radius: 14px;
+    background: rgba(6, 13, 26, .55);
+    color: rgba(255, 232, 192, .92);
+    font: 500 11px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: normal;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .32);
+    transition: color .2s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease;
+    opacity: .86;
+  }
+  #repo-link .repo-label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  #repo-link .repo-star { color: #f4d18a; line-height: 1; }
+  #repo-link .repo-url {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(255, 214, 140, .42);
+    text-underline-offset: 2px;
+  }
+  #repo-link:hover, #repo-link:focus-visible {
+    opacity: 1;
+    color: #fff0d2;
+    background: rgba(16, 28, 46, .76);
+    border-color: rgba(255, 214, 140, .58);
+  }
+  #repo-link:hover .repo-url, #repo-link:focus-visible .repo-url { text-decoration-color: rgba(255, 214, 140, .8); }
+  #repo-link:active { background: rgba(24, 38, 58, .86); }
+  #repo-link:focus-visible { outline: 2px solid #c2e9ff; outline-offset: 3px; }
+  /* 含「♪ 音乐」按钮的可选版：桌面/横屏时链接在音乐按钮正上方 8px、左对齐（按钮高 33px + 8px 间距）。 */
+  #bgm-toggle ~ #repo-link { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 41px); }
+  /* 竖屏手机/平板（宽 ≤ 1024px）：底部中间有「轻触画面，释放奶蛙星雨」提示，链接抬到提示上方
+     （提示顶上方约 10px），两版通用，同时避开右下角平台角标。 */
+  @media (orientation: portrait) and (max-width: 1024px) {
+    #repo-link { bottom: calc(max(8vh, env(safe-area-inset-bottom)) + 26px); }
+    #bgm-toggle ~ #repo-link { bottom: calc(max(8vh, env(safe-area-inset-bottom)) + 26px); }
+  }
+  /* 竖屏手机（宽 ≤ 480px）：分两行显示——第一行「✦ 开源地址」、第二行完整网址；字号随屏宽略缩，一行放得下不溢出。 */
+  @media (orientation: portrait) and (max-width: 480px) {
+    #repo-link {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 6px 10px;
+      font-size: clamp(10px, 2.9vw, 11px);
+      line-height: 1.3;
+      opacity: .93;
+    }
+    #repo-link .repo-colon { display: none; }
+  }
+  /* 窄横屏（宽 ≤ 560px，如 480×320 旧机横屏）：同样分两行并略缩字号，避免长链接碰到右下角平台角标。 */
+  @media (orientation: landscape) and (max-width: 560px) {
+    #repo-link {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 5px 9px;
+      font-size: clamp(9px, 2.1vw, 10px);
+      line-height: 1.3;
+    }
+    #repo-link .repo-colon { display: none; }
+  }
+</style>
+<a id="repo-link" href="https://github.com/NaIWaniubi/naiwa-christmas-tree" target="_blank" rel="noopener noreferrer" aria-label="开源地址：https://github.com/NaIWaniubi/naiwa-christmas-tree（GitHub 仓库，在新标签页打开）"><span class="repo-label"><span class="repo-star" aria-hidden="true">✦</span><span class="repo-tag">开源地址</span><span class="repo-colon" aria-hidden="true">：</span></span><span class="repo-url">https://github.com/NaIWaniubi/naiwa-christmas-tree</span></a>
+<script>
+(function () {
+  'use strict';
+  var link = document.getElementById('repo-link');
+  if (!link) return;
+  // 点链接只打开仓库，不冒泡到画布上的「奶蛙星雨」触发按钮。
+  link.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+  link.addEventListener('click', function (event) { event.stopPropagation(); });
+})();
+</script>
 </body>
 </html>
