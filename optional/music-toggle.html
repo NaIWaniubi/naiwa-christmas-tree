@@ -4241,7 +4241,13 @@ resume();
   'use strict';
   var link = document.getElementById('repo-link');
   if (!link) return;
-  // 点链接只打开仓库，不冒泡到画布上的「奶蛙星雨」触发按钮。
+  // 桌面端保留新标签打开（target="_blank"）；移动端 / 微信内置浏览器改为同窗口跳转，
+  // 避免部分 WebView 限制新窗口（target="_blank"）导致“点了没反应”。
+  var ua = navigator.userAgent || '';
+  var mobileOrWeixin = /Android|iPhone|iPad|iPod|Mobile|MicroMessenger|Windows Phone|HarmonyOS/i.test(ua)
+    || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  if (mobileOrWeixin) link.setAttribute('target', '_self');
+  // 只阻止冒泡到画布（避免触发奶蛙星雨），绝不 preventDefault：<a> 默认跳转照常生效。
   link.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
   link.addEventListener('click', function (event) { event.stopPropagation(); });
 })();
