@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark">
-  <title>奶蛙星夜 · 金色开场 · Merry Christmas</title>
+  <title>奶蛙圣诞树</title>
+  <meta name="description" content="奶蛙圣诞树互动网页：暖金开场，点击屏幕触发金色流星与奶蛙粒子扩散回聚。">
+  <meta property="og:title" content="奶蛙圣诞树">
+  <meta property="og:description" content="暖金开场互动圣诞树，点击屏幕触发金色流星与奶蛙粒子特效。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath fill=%27%23fcc138%27 d=%27M32 3l8.5 18.5L60 24 44.5 38.5 48.5 59 32 49.5 15.5 59l4-20.5L4 24l19.5-2.5z%27/%3E%3C/svg%3E">
   <script>
 // Main controls. Color channels run from 0 to 1; animation cues are in seconds.
 const SETTINGS = Object.freeze({
@@ -4414,6 +4419,336 @@ resume();
   // 只阻止冒泡到画布（避免触发奶蛙星雨），绝不 preventDefault：<a> 默认跳转照常生效。
   link.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
   link.addEventListener('click', function (event) { event.stopPropagation(); });
+})();
+</script>
+<!-- ===== 开场封面（附加层：奶蛙本尊版；首次轻触同步解锁音乐与第 0 秒金色开场，不改动原版逻辑） ===== -->
+<style>
+  #entry-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    background:
+      radial-gradient(circle at 50% 38%, rgba(252, 193, 56, .20), rgba(252, 193, 56, .05) 28%, rgba(8, 22, 40, 0) 58%),
+      radial-gradient(ellipse 90% 60% at 18% 10%, rgba(42, 92, 112, .30), transparent 60%),
+      radial-gradient(ellipse 80% 50% at 86% 18%, rgba(64, 46, 102, .26), transparent 60%),
+      linear-gradient(180deg, #060d1b 0%, #0b1c33 55%, #061120 100%);
+    color: #f4f7fb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    opacity: 1;
+    transition: opacity .55s ease;
+  }
+  #entry-cover.hide { opacity: 0; pointer-events: none; }
+  #entry-cover .ec-stage-wrap {
+    position: relative;
+    width: min(64vw, 248px);
+    aspect-ratio: 560 / 434;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #entry-cover .ec-halo {
+    position: absolute;
+    inset: -14%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 210, 90, .24) 0%, rgba(252, 193, 56, .08) 52%, rgba(252, 193, 56, 0) 72%);
+    filter: blur(6px);
+  }
+  #entry-cover .ec-frog {
+    position: relative;
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .38)) drop-shadow(0 0 18px rgba(252, 193, 56, .28));
+    transform-origin: 50% 88%;
+    animation: ec-frog-sway 2.2s ease-in-out infinite;
+  }
+  #entry-cover .ec-mini-star {
+    position: absolute;
+    top: -26px;
+    right: 6%;
+    color: #ffd86b;
+    font-size: 30px;
+    text-shadow: 0 0 14px rgba(252, 193, 56, .85), 0 0 4px #fff2c2;
+    animation: ec-star-twinkle 1.8s ease-in-out infinite;
+  }
+  #entry-cover h1 { margin: 24px 0 10px; font-size: 30px; font-weight: 600; letter-spacing: .14em; color: #fff3d1; text-shadow: 0 2px 24px rgba(252, 193, 56, .3); }
+  #entry-cover .ec-sub { margin: 0 0 34px; font-size: 15px; letter-spacing: .12em; color: rgba(255, 228, 158, .88); }
+  #entry-cover .ec-cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 13px 34px; border-radius: 999px;
+    border: 1px solid rgba(252, 193, 56, .62);
+    background: rgba(252, 193, 56, .14);
+    color: #ffe59a; font-size: 17px; font-weight: 600; letter-spacing: .18em;
+    box-shadow: 0 0 32px rgba(252, 193, 56, .2), inset 0 0 16px rgba(252, 193, 56, .08);
+  }
+  #entry-cover .ec-note { margin-top: 16px; font-size: 12px; letter-spacing: .08em; color: rgba(196, 216, 234, .6); }
+  @keyframes ec-frog-sway {
+    0%, 100% { transform: rotate(-5deg) translateY(0); }
+    50% { transform: rotate(5deg) translateY(-7px); }
+  }
+  @keyframes ec-star-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: .85; }
+    50% { transform: scale(1.22) rotate(16deg); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #entry-cover .ec-frog, #entry-cover .ec-mini-star { animation: none; }
+  }
+</style>
+<div id="entry-cover" role="button" tabindex="0" aria-label="轻触开启奶蛙圣诞树与配乐">
+  <div class="ec-stage-wrap">
+    <div class="ec-halo"></div>
+    <img class="ec-frog" alt="奶蛙">
+    <span class="ec-mini-star" aria-hidden="true">✦</span>
+  </div>
+  <h1>奶蛙圣诞树</h1>
+  <p class="ec-sub">金色星夜 · 本蛙亲自点亮</p>
+  <div class="ec-cta"><span>✦</span><span>轻触开启</span><span>✦</span></div>
+  <div class="ec-note">轻触后音乐与金色开场动画同步播放</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  // 仅跳过显式的 ?qa= 测试参数页，正常访问（含本地 file://）均启用封面
+  if (typeof qa !== 'undefined' && qa !== null) {
+    var pre = document.getElementById('entry-cover');
+    if (pre && pre.parentNode) pre.parentNode.removeChild(pre);
+    return;
+  }
+  var cover = document.getElementById('entry-cover');
+  var masterFrog = document.getElementById('milk-frog');
+  var coverFrog = cover.querySelector('.ec-frog');
+  if (coverFrog && masterFrog) coverFrog.src = masterFrog.src;
+  var audio = document.getElementById('bgm');
+  var opened = false;
+
+  // 封面期间保持画面停第 0 秒、音频不自动抢跑；原生脚本与音频脚本均不被修改
+  try {
+    frozen = true;
+    elapsed = 0;
+    lastStamp = undefined;
+    paint(0);
+  } catch (error) {}
+
+  var origPlay = audio ? audio.play.bind(audio) : null;
+  if (audio) {
+    try {
+      audio.pause();
+      audio.muted = true;
+      audio.play = function () {
+        return Promise.reject(new DOMException('Entry cover holds autoplay until tap', 'NotAllowedError'));
+      };
+    } catch (error) {}
+  }
+
+  // 封面显示期间不显示下方的音乐小提示，避免与封面提示重叠
+  var styleTag = document.createElement('style');
+  styleTag.textContent = '#bgm-hint { opacity: 0 !important; transition: none !important; }';
+  document.head.appendChild(styleTag);
+
+  function openExperience() {
+    if (opened) return;
+    opened = true;
+    // 1) 用户手势同步上下文中恢复原生 play 并出声
+    if (audio) {
+      try {
+        delete audio.play; // 移除实例上的拦截方法，恢复原生 HTMLMediaElement.prototype.play
+        audio.muted = false;
+        audio.volume = 0.7;
+        audio.currentTime = 0;
+      } catch (error) {}
+    }
+    // 2) 同步从第 0 秒启动原版金色开场
+    try {
+      manualFinale = null;
+      elapsed = 0;
+      lastStamp = undefined;
+      frozen = false;
+      resume();
+    } catch (error) {}
+    if (audio) {
+      try {
+        var playing = audio.play();
+        if (playing && typeof playing.then === 'function') {
+          playing.catch(function () {
+            // 若个别内核仍拦，恢复监听交给下一次手势
+            if (!audio.paused) return;
+            ['pointerdown', 'touchstart', 'click'].forEach(function (type) {
+              window.addEventListener(type, function retryOnce() {
+                audio.play();
+                window.removeEventListener(type, retryOnce, true);
+              }, { capture: true, passive: true });
+            });
+          });
+        }
+      } catch (error) {}
+    }
+    // 3) 淡出并移除封面
+    if (styleTag.parentNode) styleTag.parentNode.removeChild(styleTag);
+    cover.className = 'hide';
+    cover.setAttribute('aria-hidden', 'true');
+    window.setTimeout(function () {
+      if (cover.parentNode) cover.parentNode.removeChild(cover);
+    }, 650);
+  }
+
+  cover.addEventListener('click', function (event) {
+    event.stopPropagation();
+    openExperience();
+  });
+  cover.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openExperience();
+    }
+  });
+})();
+</script>
+<!-- ===== 动画倍速与彩蛋提醒（附加层：只读/调时钟倍率与提示文案，不改原版逻辑） ===== -->
+<style>
+  #speed-pill {
+    position: fixed;
+    z-index: 12;
+    top: max(14px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+    display: none;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 5px 11px;
+    border: 1px solid rgba(255, 214, 140, .32);
+    border-radius: 14px;
+    background: rgba(6, 13, 26, .58);
+    color: rgba(255, 232, 192, .92);
+    font: 500 11px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: .04em;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .32);
+    opacity: .9;
+  }
+  #speed-pill:hover { background: rgba(16, 28, 46, .8); border-color: rgba(255, 214, 140, .55); }
+  #egg-tip {
+    position: fixed;
+    z-index: 11;
+    top: max(16px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    max-width: min(86vw, 520px);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(8, 18, 34, .58);
+    border: 1px solid rgba(255, 214, 140, .2);
+    color: rgba(255, 232, 182, .92);
+    font: 500 clamp(10.5px, 2.6vw, 12.5px)/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    letter-spacing: .04em;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .45s ease;
+  }
+  #egg-tip.show { opacity: 1; }
+  @media (max-width: 760px) { #egg-tip { top: calc(max(14px, env(safe-area-inset-top)) + 40px); } }
+</style>
+<div id="speed-pill" role="button" tabindex="0" aria-label="动画倍速，点击切换"><span aria-hidden="true">⚡</span><span id="speed-label">1.5×</span></div>
+<div id="egg-tip" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  var pill = document.getElementById('speed-pill');
+  var label = document.getElementById('speed-label');
+  var tip = document.getElementById('egg-tip');
+  var speeds = [1.5, 2, 1];
+  var sIdx = 0;
+  var curSpeed = speeds[0];
+
+  function cycleSpeed() {
+    sIdx = (sIdx + 1) % speeds.length;
+    curSpeed = speeds[sIdx];
+    label.textContent = curSpeed + '×';
+    pill.setAttribute('aria-label', '动画倍速 ' + curSpeed + ' 倍，点击切换');
+  }
+  pill.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  pill.addEventListener('click', function (e) { e.stopPropagation(); cycleSpeed(); });
+  pill.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); cycleSpeed(); }
+  });
+
+  // 只给原版动画时钟补差值，音频保持原速；封面期间不加速
+  var lastStampSpeed = 0;
+  function tickSpeed(stamp) {
+    if (lastStampSpeed) {
+      var dt = Math.min(.06, (stamp - lastStampSpeed) / 1000);
+      var coverGone = !document.getElementById('entry-cover');
+      if (coverGone && curSpeed !== 1) {
+        try { if (!frozen) elapsed += dt * (curSpeed - 1); } catch (e) {}
+      }
+    }
+    lastStampSpeed = stamp;
+    try {
+      var anims = document.querySelector('.stage').getAnimations({ subtree: true });
+      for (var i = 0; i < anims.length; i++) {
+        if (anims[i].playbackRate !== curSpeed) anims[i].playbackRate = curSpeed;
+      }
+    } catch (e) {}
+    window.requestAnimationFrame(tickSpeed);
+  }
+  window.requestAnimationFrame(tickSpeed);
+
+  // 彩蛋细节提醒：开场完成后与每次重聚后轻量提示
+  var tips = [
+    '彩蛋细节：流星从你指尖触点起飞，先绽开一圈金色波纹再弯进树心 ✦',
+    '彩蛋细节：点左半边与右半边弧线弯向相反，离树心越远弯度越大',
+    '彩蛋细节：重聚完成后可无限连放，换四角或底部试试不同飞行轨迹',
+    '小提示：左上角闪电胶囊可切 1.5× / 2× / 1×，只加速动画不影响音乐'
+  ];
+  var tipIdx = 0;
+  var tipTimer = 0;
+  var lastInter = null;
+
+  function showTip(text, ms) {
+    window.clearTimeout(tipTimer);
+    tip.textContent = text;
+    tip.classList.add('show');
+    tipTimer = window.setTimeout(function () { tip.classList.remove('show'); }, ms);
+  }
+  function hideTip() {
+    window.clearTimeout(tipTimer);
+    tip.classList.remove('show');
+  }
+
+  window.setInterval(function () {
+    var coverGone = !document.getElementById('entry-cover');
+    if (coverGone && pill.style.display !== 'inline-flex') pill.style.display = 'inline-flex';
+    var stage = document.querySelector('.stage');
+    if (!stage || !coverGone) return;
+    var inter = stage.dataset.interaction;
+    if (inter !== lastInter) {
+      if (inter === 'ready' && (lastInter === 'building' || lastInter === 'burst')) {
+        var msg = tips[tipIdx % tips.length];
+        tipIdx++;
+        showTip(msg, 6800);
+      } else if (inter === 'burst') {
+        hideTip();
+      }
+      lastInter = inter;
+    }
+  }, 250);
 })();
 </script>
 </body>
